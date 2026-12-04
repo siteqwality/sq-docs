@@ -52513,6 +52513,13 @@
             ],
             "description": "Alert when the certificate is one a browser would reject: expired, not yet\nvalid, self-signed, an untrusted chain or a hostname mismatch. Defaults to\ntrue. Ignored without `monitor_tls`."
           },
+          "alert_on_post_quantum_loss": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Alert when the endpoint stops negotiating post-quantum key exchange\nafter the daily TLS check saw it in use. Defaults to true. Ignored\nwithout `monitor_tls`."
+          },
           "alert_on_page_speed": {
             "type": [
               "boolean",
@@ -57685,6 +57692,13 @@
               "null"
             ],
             "description": "Whether an invalid certificate alerts. Only on `GET /http/job/{id}`\nwhen TLS is monitored."
+          },
+          "alert_on_post_quantum_loss": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether losing post-quantum key exchange alerts. Only on\n`GET /http/job/{id}` when TLS is monitored."
           },
           "alert_on_page_speed": {
             "type": [
@@ -65146,6 +65160,13 @@
                     "null"
                   ],
                   "description": "Whether an invalid certificate alerts. Only on `GET /http/job/{id}`\nwhen TLS is monitored."
+                },
+                "alert_on_post_quantum_loss": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ],
+                  "description": "Whether losing post-quantum key exchange alerts. Only on\n`GET /http/job/{id}` when TLS is monitored."
                 },
                 "alert_on_page_speed": {
                   "type": [
@@ -81878,7 +81899,8 @@
           "domain",
           "created_at",
           "port",
-          "alert_on_invalid_certificate"
+          "alert_on_invalid_certificate",
+          "alert_on_post_quantum_loss"
         ],
         "properties": {
           "id": {
@@ -81959,6 +81981,40 @@
             ],
             "format": "date-time",
             "description": "When the current problem was first seen."
+          },
+          "alert_on_post_quantum_loss": {
+            "type": "boolean",
+            "description": "Whether losing post-quantum key exchange alerts."
+          },
+          "key_exchange": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The key exchange group the latest TLS check negotiated, such as\n`X25519MLKEM768`. `null` before the first check that could tell."
+          },
+          "post_quantum": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether `key_exchange` is post-quantum (an ML-KEM hybrid)."
+          },
+          "key_exchange_checked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the key exchange was last checked."
+          },
+          "post_quantum_lost_since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the endpoint stopped negotiating post-quantum key exchange, while\nit still does not. `null` otherwise."
           }
         }
       },
@@ -82101,6 +82157,20 @@
               "boolean",
               "null"
             ]
+          },
+          "key_exchange": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The key exchange group the check negotiated, such as `X25519MLKEM768`.\n`null` when the probe could not complete."
+          },
+          "post_quantum": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether `key_exchange` is post-quantum (an ML-KEM hybrid)."
           }
         }
       },
@@ -83651,6 +83721,13 @@
               "null"
             ],
             "description": "Alert when the certificate is one a browser would reject. Omitted keeps\nthe stored setting (true for a new TLS check). Ignored without `monitor_tls`."
+          },
+          "alert_on_post_quantum_loss": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Alert when the endpoint stops negotiating post-quantum key exchange.\nOmitted keeps the stored setting (true for a new TLS check). Ignored\nwithout `monitor_tls`."
           },
           "alert_on_page_speed": {
             "type": [
