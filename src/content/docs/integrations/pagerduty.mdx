@@ -107,7 +107,7 @@ Because the key includes the state transition, a *second* outage of the same mon
 
 Summaries longer than 1024 characters are truncated to fit the Events API limit.
 
-An [invalid certificate](/uptime-monitoring/ssl-tls-checks/overview/#invalid-certificate-alerts) triggers at the channel's severity under `sq-tls-invalid-<tls-check-id>-<alert-id>`, and its recovery resolves that key.
+An [invalid certificate](/uptime-monitoring/ssl-tls-checks/overview/#invalid-certificate-alerts) triggers at the channel's severity under `sq-tls-invalid-<tls-check-id>-<alert-id>`, and its recovery resolves that key. Losing [post-quantum key exchange](/uptime-monitoring/ssl-tls-checks/overview/#post-quantum-key-exchange-alerts) does the same, under the same key format.
 
 ### Expiry alerts do not auto-close
 

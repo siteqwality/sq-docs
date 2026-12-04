@@ -113,10 +113,11 @@ Priority is fixed and not configurable per channel:
 |---|---|
 | Monitor or browser check down | `P1` |
 | Certificate invalid | `P1` |
+| Post-quantum key exchange lost | `P3` |
 | Recovery (close) | none sent |
 | Domain or TLS certificate expiry warning | `P3` |
 
-An [invalid certificate](/uptime-monitoring/ssl-tls-checks/overview/#invalid-certificate-alerts) creates an alert with the alias `sq-tls-invalid-<tls-check-id>-<alert-id>`, and its recovery closes it.
+An [invalid certificate](/uptime-monitoring/ssl-tls-checks/overview/#invalid-certificate-alerts) creates an alert with the alias `sq-tls-invalid-<tls-check-id>-<alert-id>`, and its recovery closes it. Losing [post-quantum key exchange](/uptime-monitoring/ssl-tls-checks/overview/#post-quantum-key-exchange-alerts) does the same, under the same alias format.
 
 ### Expiry alerts do not auto-close
 

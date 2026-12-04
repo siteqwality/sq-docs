@@ -1,7 +1,7 @@
 ---
 title: TLS check reference
 description: Every field on a TLS check, with status meanings.
-last_verified: 2026-10-24
+last_verified: 2026-12-04
 owner: jj
 ---
 
@@ -25,6 +25,11 @@ The full request/response schema is in the auto-generated [API Reference](/api-r
 | `certificate_problem` | enum \| null | Why browsers would reject the certificate, from the latest judgment. See [certificate problems](#certificate-problems). `null` when it is valid or not judged yet. |
 | `certificate_checked_at` | rfc3339 \| null | When the certificate was last judged, by an uptime check or the TLS check. |
 | `certificate_problem_since` | rfc3339 \| null | When the current problem was first seen. `null` without a problem. |
+| `alert_on_post_quantum_loss` | bool | Whether [losing post-quantum key exchange](#post-quantum-key-exchange) alerts. |
+| `key_exchange` | string \| null | Key exchange group the latest TLS check negotiated, such as `X25519MLKEM768`, `X25519` or `secp256r1`. `null` before the first check that completes a handshake. |
+| `post_quantum` | bool \| null | Whether `key_exchange` is post-quantum (an ML-KEM hybrid). `null` when `key_exchange` is. |
+| `key_exchange_checked_at` | rfc3339 \| null | When the key exchange was last checked. |
+| `post_quantum_lost_since` | rfc3339 \| null | When the endpoint stopped negotiating post-quantum key exchange, while it still negotiates a classical group. `null` otherwise. |
 
 ## Status enum
 
@@ -54,6 +59,15 @@ Send `alert_on_invalid_certificate` on `POST /http/job` or `PUT /http/job/{job_i
 
 The alert fires after two invalid judgments in a row, with the event `tls.invalid` on webhooks, and its recovery is `tls.recovered`. On PagerDuty and Opsgenie the two share the key `sq-tls-invalid-<tls_job_id>-<alert-id>`, so the recovery resolves what the alert opened.
 
+## Post-quantum key exchange
+
+Each TLS check result from `GET /tls/job/{tls_job_id}/recent` carries `key_exchange`, the group the handshake negotiated, and `post_quantum`, whether that group is post-quantum. Both are `null` when the check could not complete a handshake.
+
+Send `alert_on_post_quantum_loss` on `POST /http/job` or `PUT /http/job/{job_id}` to switch the alert on or off. It defaults to `true` when TLS monitoring starts, a `PUT` without it keeps the current value, and it is ignored without `monitor_tls`. `GET /http/job/{job_id}` returns it when TLS monitoring is on.
+
+The alert fires when an endpoint seen using post-quantum key exchange negotiates a classical group on two TLS checks in a row. A changed hostname or `tls_port` clears what was seen. On webhooks the alert is the event `tls.degraded`, with `data.key_exchange` set to the classical group and `data.problem` set to `null`. Its recovery is `tls.recovered`, with `data.key_exchange` set to the post-quantum group and the same `data.alert_id`. On PagerDuty and Opsgenie the two share the key `sq-tls-invalid-<tls_job_id>-<alert-id>`, so the recovery resolves what the alert opened.
+
+## Endpoints
 
 The TLS check is read-only via its own endpoints (you create it implicitly by setting `monitor_tls: true` on an HTTP check):
 

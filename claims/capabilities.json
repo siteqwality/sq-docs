@@ -511,6 +511,12 @@
     "api": ["POST /http/job", "PUT /http/job/{job_id}", "GET /tls/job/{tls_job_id}"],
     "source": "core-rs cron-executor/src/tls_certificate.rs"
   },
+  "uptime.tls_post_quantum_alerts": {
+    "status": "live",
+    "summary": "The daily TLS check records the negotiated key exchange group; a site seen using post-quantum key exchange that negotiates a classical group on two checks in a row alerts and recovers when post-quantum returns, without changing the monitor's status, uptime, status pages or incidents",
+    "api": ["POST /http/job", "PUT /http/job/{job_id}", "GET /tls/job/{tls_job_id}"],
+    "source": "core-rs common/src/tls_key_exchange.rs"
+  },
   "telemetry.rule_notifications": {
     "status": "live",
     "summary": "Telemetry alert rules and SLOs notify routed groups through the outbox; resolves go only to channels told the episode fired; Webhook and Pushover are skipped",
