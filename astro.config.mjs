@@ -166,6 +166,11 @@ export default defineConfig({
 								{ label: 'Overview', slug: 'uptime-monitoring/ssl-tls-checks/overview' },
 								{ label: 'Quickstart', slug: 'uptime-monitoring/ssl-tls-checks/quickstart' },
 								{ label: 'Reference', slug: 'uptime-monitoring/ssl-tls-checks/reference' },
+								{
+									label: 'How-to guides',
+									collapsed: true,
+									autogenerate: { directory: 'uptime-monitoring/ssl-tls-checks/how-to' },
+								},
 							],
 						},
 						{

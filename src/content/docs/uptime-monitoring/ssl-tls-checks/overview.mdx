@@ -53,6 +53,8 @@ When a site that has been seen using post-quantum key exchange negotiates a clas
 
 The alert is on by default. Turn it off with `alert_on_post_quantum_loss: false` on the HTTP check (see the [reference](/uptime-monitoring/ssl-tls-checks/reference/#post-quantum-key-exchange)); the dashboard still shows the key exchange. Changing the check's hostname or TLS port starts over: the endpoint must be seen using post-quantum key exchange again before it can alert.
 
+To set it up across your sites and list which use post-quantum key exchange today, see [Monitor post-quantum key exchange](/uptime-monitoring/ssl-tls-checks/how-to/monitor-post-quantum-key-exchange/).
+
 You don't need a TLS check for every HTTPS endpoint: enable `monitor_tls` on one HTTP check per host and that hostname is covered.
 
 ## What it doesn't do

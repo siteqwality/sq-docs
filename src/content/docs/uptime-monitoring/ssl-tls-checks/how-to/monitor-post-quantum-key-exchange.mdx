@@ -1,0 +1,90 @@
+---
+title: Monitor post-quantum key exchange
+description: Get alerted when a site stops using post-quantum key exchange, and list which of your sites use it today.
+last_verified: 2026-12-05
+owner: jj
+---
+
+import { Steps, Tabs, TabItem, LinkCard } from '@astrojs/starlight/components';
+
+Post-quantum key exchange (the `X25519MLKEM768` hybrid) keeps traffic recorded today from being decrypted later by a quantum computer. Whether a site uses it is decided where TLS ends: a CDN, a load balancer or your own server. A change there, such as a new load balancer, an older security policy or a server config that pins its key exchange groups, turns it off without any error. This guide sets up a daily check with an alert when that happens, and lists the key exchange of every site you monitor.
+
+## Check a site once
+
+The free [post-quantum TLS checker](https://siteqwality.com/post-quantum-checker/) shows the key exchange, TLS version and cipher suite a server negotiates. From a terminal, OpenSSL 3.5 or later does the same:
+
+```bash
+openssl s_client -connect example.com:443 -servername example.com \
+  -groups X25519MLKEM768:X25519 </dev/null 2>/dev/null | grep 'group'
+```
+
+`Negotiated TLS1.3 group: X25519MLKEM768` means post-quantum. A classical group such as `X25519` means the server supports TLS 1.3 without it. No line at all means the server picked TLS 1.2, which has no post-quantum key exchange.
+
+## Set up the alert
+
+<Tabs syncKey="interface">
+<TabItem label="Dashboard">
+
+<Steps>
+
+1. Add the site as an HTTP monitor with an `https://` URL, or open an existing one and choose **Edit monitor**.
+
+2. Under **Optional checks**, make sure **Monitor TLS/SSL** and **Alert on post-quantum loss** are on. Both are on by default for a new monitor. If the site serves TLS on a port other than 443, set the TLS port there.
+
+3. Pick the notification groups that should receive the alert, and click **Save changes**.
+
+</Steps>
+
+</TabItem>
+<TabItem label="API">
+
+With an [API key](/getting-started/account-and-team/#generate-api-keys) exported as `SITEQWALITY_API_KEY`, and `$JOB_ID` set to the HTTP check's `id`:
+
+```bash
+curl -X PUT https://api.siteqwality.com/http/job/$JOB_ID \
+  -H "Authorization: Bearer $SITEQWALITY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "monitor_tls": true, "alert_on_post_quantum_loss": true }'
+```
+
+Both default to `true` on `POST /http/job`. Add `"tls_port"` for a port other than 443.
+
+</TabItem>
+</Tabs>
+
+The TLS check runs once a day, so the first key exchange can take a few hours to appear. The HTTP check's **TLS Checks** tab then shows the latest **Key exchange**, marked **Post-quantum** when it is, and the key exchange of every past check.
+
+The alert needs the site to have been seen using post-quantum key exchange first. After that, two classical checks in a row send a **Post-quantum lost** alert naming the group, and a recovery follows when post-quantum key exchange is back. On webhooks these are `tls.degraded` and `tls.recovered`; the [reference](/uptime-monitoring/ssl-tls-checks/reference/#post-quantum-key-exchange) has the payload fields.
+
+## List the key exchange of every site
+
+This prints each monitored hostname with the group its latest TLS check negotiated. It needs `curl` and `jq`. The monitor list returns at most 10 monitors per page, so the script pages through it.
+
+```bash
+offset=0
+while :; do
+  page=$(curl -s "https://api.siteqwality.com/http/jobs?limit=10&offset=$offset" \
+    -H "Authorization: Bearer $SITEQWALITY_API_KEY")
+  ids=$(echo "$page" | jq -r '.data[] | select(.tls_job_id != null) | .tls_job_id')
+  for id in $ids; do
+    curl -s "https://api.siteqwality.com/tls/job/$id" \
+      -H "Authorization: Bearer $SITEQWALITY_API_KEY" |
+      jq -r '[.domain, (.port | tostring), (.key_exchange // "not checked yet"),
+              (if .post_quantum == null then "" elif .post_quantum then "post-quantum" else "classical" end)] | @tsv'
+  done
+  [ "$(echo "$page" | jq '.data | length')" -lt 10 ] && break
+  offset=$((offset + 10))
+done
+```
+
+`post_quantum_lost_since` on the same response is the time a site stopped using post-quantum key exchange, while it still negotiates a classical group.
+
+## Notes
+
+- **Monitor each hostname that ends TLS somewhere different.** The main site, the login page and the API often sit behind different CDNs or load balancers, so one can lose post-quantum key exchange while the others keep it.
+- **Turning it on.** Cloudflare and Amazon CloudFront offer it by default. AWS load balancers and API Gateway need a security policy with `PQ` in its name. Servers on OpenSSL 3.5 or later offer it by default unless their config pins a list of groups, such as nginx `ssl_ecdh_curve`; add `X25519MLKEM768` to that list.
+- **Changing the hostname or TLS port starts over.** The endpoint must be seen using post-quantum key exchange again before it can alert.
+- **Certificates stay classical.** Only the key exchange is post-quantum; certificate expiry and validity checks carry on as before.
+
+<LinkCard title="SSL/TLS checks overview" description="Certificate expiry, validity and post-quantum alerts." href="/uptime-monitoring/ssl-tls-checks/overview/" />
+<LinkCard title="TLS reference" description="Every field, the alert payloads and the endpoints." href="/uptime-monitoring/ssl-tls-checks/reference/" />
