@@ -1,7 +1,7 @@
 ---
 title: Mobile app
 description: Get on-call pages on your iPhone or Android phone, and acknowledge, resolve and work incidents from it.
-last_verified: 2026-11-23
+last_verified: 2026-12-16
 owner: jj
 ---
 
@@ -35,7 +35,9 @@ The app can see and do everything your [role](/getting-started/account-and-team/
 
 To page the phone for `low` urgency too, or to page it after a delay, edit your rules in the dashboard: open the menu under your name, choose **Notifications**, and add a rule that points at the phone.
 
-On iPhone, pages are time-sensitive notifications, so they show during a Focus that allows time-sensitive notifications. On Android, pages use their own **Pages** notification channel at the highest importance. To let them through Do Not Disturb, add Site Qwality to the apps that can interrupt in your phone's Do Not Disturb settings.
+On iPhone, pages are critical alerts: they sound even when the phone is muted or in a Focus. Your iPhone asks whether to allow them when you turn on notifications, or when you turn on **Page me on this phone** if notifications were already on. If they are off, the app's **Settings** shows **Allow critical alerts**. Once your iPhone has asked, turn them on in the iPhone's Settings app under **Notifications**, **Site Qwality**, **Critical Alerts**. Without them, pages are time-sensitive notifications: they show during a Focus that allows time-sensitive notifications, but make no sound while the phone is muted. A test notification is never a critical alert.
+
+On Android, pages use their own **Pages** notification channel at the highest importance. To let them through Do Not Disturb, add Site Qwality to the apps that can interrupt in your phone's Do Not Disturb settings.
 
 ## Sign a phone out
 
